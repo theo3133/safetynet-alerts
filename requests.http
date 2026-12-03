@@ -43,3 +43,6 @@ GET http://localhost:8081/phoneAlert?firestation=1
 
 ###
 GET http://localhost:8081/fire?address=1509%20Culver%20St
+
+###
+GET http://localhost:8081/communityEmail?city=culver
