@@ -1,4 +1,4 @@
-POST http://localhost:8081/medicalRecord
+POST http://localhost:8080/medicalRecord
 Content-Type: application/json
 
 {
@@ -10,7 +10,7 @@ Content-Type: application/json
 }
 
 ###
-PUT http://localhost:8081/medicalRecord
+PUT http://localhost:8080/medicalRecord
 Content-Type: application/json
 
 {
@@ -22,7 +22,7 @@ Content-Type: application/json
 }
 
 ###
-DELETE http://localhost:8081/medicalRecord
+DELETE http://localhost:8080/medicalRecord
 Content-Type: application/json
 
 {
@@ -30,19 +30,25 @@ Content-Type: application/json
   "lastName": "Test"
 }
 ###
-GET http://localhost:8081/firestation?stationNumber=1
+GET http://localhost:8080/firestation?stationNumber=1
 
 ###
-GET http://localhost:8081/childAlert?address=1509%20Culver%20St
+GET http://localhost:8080/childAlert?address=1509%20Culver%20St
 
 ###
-GET http://localhost:8081/childAlert?address=644%20Gershwin%20Cir
+GET http://localhost:8080/childAlert?address=644%20Gershwin%20Cir
 
 ###
-GET http://localhost:8081/phoneAlert?firestation=1
+GET http://localhost:8080/phoneAlert?firestation=1
 
 ###
-GET http://localhost:8081/fire?address=1509%20Culver%20St
+GET http://localhost:8080/fire?address=1509%20Culver%20St
 
 ###
-GET http://localhost:8081/communityEmail?city=culver
+GET http://localhost:8080/communityEmail?city=culver
+
+###
+GET http://localhost:8080/personInfo?lastName=Boyd
+
+###
+GET http://localhost:8080/flood/stations?stations=1,3,3

@@ -10,6 +10,8 @@ import com.safetynet.alerts.model.Person;
 import com.safetynet.alerts.repository.FirestationRepository;
 import com.safetynet.alerts.repository.MedicalRecordRepository;
 import com.safetynet.alerts.repository.PersonRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -19,6 +21,8 @@ import java.util.Set;
 
 @Service
 public class FirestationService {
+
+    private static final Logger logger = LoggerFactory.getLogger(FirestationService.class);
 
     private final FirestationRepository firestationRepository;
     private final PersonRepository personRepository;
@@ -118,6 +122,8 @@ public class FirestationService {
                 countAdult++;
             }
         }
+        logger.debug("Couverture calculée : {} adresse(s), {} adulte(s), {} enfant(s)",
+                adresses.size(), countAdult, countChild);
         return new PersonCouvertFirestation(simplifiedPersons,  countChild, countAdult);
     }
 }

@@ -1,14 +1,8 @@
 package com.safetynet.alerts.repository;
 
 import com.safetynet.alerts.model.Firestation;
-import com.safetynet.alerts.model.Person;
-import com.safetynet.alerts.model.SafetyNetData;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Repository;
-import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -17,62 +11,55 @@ import java.util.Set;
 @Repository
 public class FirestationRepository {
 
-    private final SafetyNetData safetyNetData;
+    private final JsonDataStore dataStore;
 
-    public FirestationRepository(ObjectMapper objectMapper) {
-        try (InputStream inputStream =
-                     new ClassPathResource("data.json").getInputStream()) {
-            this.safetyNetData =
-                    objectMapper.readValue(inputStream, SafetyNetData.class);
-        } catch (IOException exception) {
-            throw new IllegalStateException(
-                    "Impossible de lire le fichier data.json",
-                    exception
-            );
-        }
+    public FirestationRepository(JsonDataStore dataStore) {
+        this.dataStore = dataStore;
     }
 
     public List<Firestation> getFirestations() {
-        return safetyNetData.firestations();
+        return dataStore.data().firestations();
     }
 
     public Firestation addFirestation(Firestation firestation) {
-        safetyNetData.firestations().add(firestation);
+        dataStore.changeFirestations(items -> items.add(firestation));
         return firestation;
     }
 
     public Firestation updateFirestation(Firestation updatedFirestation) {
-        for (int index = 0;
-             index < safetyNetData.firestations().size();
-             index++) {
+        boolean updated = dataStore.changeFirestations(items -> {
+            for (int index = 0;
+                 index < items.size();
+                 index++) {
 
-            Firestation existingFirestation =
-                    safetyNetData.firestations().get(index);
+                Firestation existingFirestation =
+                        items.get(index);
 
-            if (existingFirestation.address()
-                    .equals(updatedFirestation.address())) {
+                if (existingFirestation.address()
+                        .equals(updatedFirestation.address())) {
 
-                safetyNetData.firestations().set(index, updatedFirestation);
-                return updatedFirestation;
+                    items.set(index, updatedFirestation);
+                    return true;
+                }
             }
-        }
-
-        return null;
+            return false;
+        });
+        return updated ? updatedFirestation : null;
     }
 
     public boolean removeAddressFirestation(String address) {
-        return safetyNetData.firestations().removeIf(existingFirestation ->
-                existingFirestation.address().equals(address));
+        return dataStore.changeFirestations(items -> items.removeIf(existingFirestation ->
+                existingFirestation.address().equals(address)));
     }
 
     public boolean removeStationFirestation(String station) {
-        return safetyNetData.firestations().removeIf(existingFirestation ->
-                existingFirestation.station().equals(station));
+        return dataStore.changeFirestations(items -> items.removeIf(existingFirestation ->
+                existingFirestation.station().equals(station)));
     }
 
     public Set<String>  findAddressesByStation(String station){
         Set<String> adresses = new HashSet<>();
-        for (Firestation currentFirestation : safetyNetData.firestations()) {
+        for (Firestation currentFirestation : getFirestations()) {
             if(currentFirestation.station().equals(station)){
                 adresses.add(currentFirestation.address());
             }
@@ -81,7 +68,7 @@ public class FirestationRepository {
     }
 
     public String findStationByAddress(String address){
-        for (Firestation currentFirestation : safetyNetData.firestations()) {
+        for (Firestation currentFirestation : getFirestations()) {
             if(currentFirestation.address().equals(address)) {
                 return currentFirestation.station();
             }

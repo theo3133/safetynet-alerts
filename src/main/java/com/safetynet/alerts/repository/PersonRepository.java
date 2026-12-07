@@ -1,13 +1,8 @@
 package com.safetynet.alerts.repository;
 
 import com.safetynet.alerts.model.Person;
-import com.safetynet.alerts.model.SafetyNetData;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Repository;
-import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -16,55 +11,48 @@ import java.util.Set;
 @Repository
 public class PersonRepository {
 
-    private final SafetyNetData safetyNetData;
+    private final JsonDataStore dataStore;
 
-    public PersonRepository(ObjectMapper objectMapper) {
-        try (InputStream inputStream =
-                     new ClassPathResource("data.json").getInputStream()) {
-            this.safetyNetData =
-                    objectMapper.readValue(inputStream, SafetyNetData.class);
-        } catch (IOException exception) {
-            throw new IllegalStateException(
-                    "Impossible de lire le fichier data.json",
-                    exception
-            );
-        }
+    public PersonRepository(JsonDataStore dataStore) {
+        this.dataStore = dataStore;
     }
 
     public List<Person> getPersons() {
-        return safetyNetData.persons();
+        return dataStore.data().persons();
     }
 
     public Person addPerson(Person person) {
-        safetyNetData.persons().add(person);
+        dataStore.changePersons(items -> items.add(person));
         return person;
     }
 
     public Person updatePerson(Person updatedPerson) {
-        for (int index = 0; index < safetyNetData.persons().size(); index++) {
-            Person existingPerson = safetyNetData.persons().get(index);
+        boolean updated = dataStore.changePersons(items -> {
+            for (int index = 0; index < items.size(); index++) {
+                Person existingPerson = items.get(index);
 
-            boolean sameFirstName = existingPerson.firstName().equals(updatedPerson.firstName());
-            boolean sameLastName = existingPerson.lastName().equals(updatedPerson.lastName());
+                boolean sameFirstName = existingPerson.firstName().equals(updatedPerson.firstName());
+                boolean sameLastName = existingPerson.lastName().equals(updatedPerson.lastName());
 
-            if (sameFirstName && sameLastName) {
-                safetyNetData.persons().set(index, updatedPerson);
-                return updatedPerson;
+                if (sameFirstName && sameLastName) {
+                    items.set(index, updatedPerson);
+                    return true;
+                }
             }
-        }
-
-        return null;
+            return false;
+        });
+        return updated ? updatedPerson : null;
     }
 
     public boolean deletePerson(Person person) {
-        return safetyNetData.persons().removeIf(existingPerson ->
+        return dataStore.changePersons(items -> items.removeIf(existingPerson ->
                 existingPerson.firstName().equals(person.firstName())
-                        && existingPerson.lastName().equals(person.lastName()));
+                        && existingPerson.lastName().equals(person.lastName())));
     }
 
     public List<Person> findPersonsByAddresses(Set<String> adresse) {
         List<Person> persons = new ArrayList<>();
-        for (Person person : safetyNetData.persons()) {
+        for (Person person : getPersons()) {
             if (adresse.contains(person.address())) {
                 persons.add(person);
             }
@@ -78,7 +66,7 @@ public class PersonRepository {
 
     public Set<String> findNumberByAddresses(Set<String> adresse) {
         Set<String> numbers = new HashSet<>();
-        for (Person person : safetyNetData.persons()) {
+        for (Person person : getPersons()) {
             if (adresse.contains(person.address())) {
                 numbers.add(person.phone());
             }
